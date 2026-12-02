@@ -14,8 +14,14 @@
 | Middleware & Server | `46f1000` | Membuat middleware verifikasi token dan file utama `index.js`. |
 | Script NPM | `b20f448` | Menambahkan script `start` dan `dev` di `package.json` untuk menjalankan server. |
 
-### Pertemuan 11
-(menyusul)
+### Pertemuan 11 (2 Desember 2026 - 8 Desember 2026)
+
+| Nama Pekerjaan | Hash Commit | Deskripsi |
+| :--- | :--- | :--- |
+| Ganti Dependency DB | `f4c7718` | Mengganti library `mysql2` menjadi `pg` (PostgreSQL). |
+| Konfigurasi PostgreSQL | `91284aa` | Menyesuaikan koneksi database (`config/db.js`) ke PostgreSQL. |
+| Skema SQL PostgreSQL | `94d0e6e` | Mengubah format skema SQL ke standar PostgreSQL. |
+| Refactor Query API | `61fc679` | Menyesuaikan query di `routes/auth.js` ke format parameter PostgreSQL (`$1`, `$2`). |
 
 ### Pertemuan 12
 (menyusul)
