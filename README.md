@@ -1,9 +1,9 @@
 ## Progress Mingguan (Pertemuan 9-16)
 
-### Pertemuan 9 (18 - 24 November 2026)
+### Pertemuan 9 (11 - 17 November 2026)
 - Perancangan dan dokumentasi SRS dilakukan di repository Mobile (0111_BukuRamadan).
 
-### Pertemuan 10 (25 November 2026 - 1 Desember 2026)
+### Pertemuan 10 (18 November 2026 - 24 November 2026)
 
 | Nama Pekerjaan | Hash Commit | Deskripsi |
 | :--- | :--- | :--- |
@@ -14,7 +14,7 @@
 | Middleware & Server | `46f1000` | Membuat middleware verifikasi token dan file utama `index.js`. |
 | Script NPM | `b20f448` | Menambahkan script `start` dan `dev` di `package.json` untuk menjalankan server. |
 
-### Pertemuan 11 (2 Desember 2026 - 8 Desember 2026)
+### Pertemuan 11 (25 November 2026 - 1 Desember 2026)
 
 | Nama Pekerjaan | Hash Commit | Deskripsi |
 | :--- | :--- | :--- |
@@ -23,8 +23,10 @@
 | Skema SQL PostgreSQL | `94d0e6e` | Mengubah format skema SQL ke standar PostgreSQL. |
 | Refactor Query API | `61fc679` | Menyesuaikan query di `routes/auth.js` ke format parameter PostgreSQL (`$1`, `$2`). |
 
-### Pertemuan 12 (9 - 15 Desember 2026)
+### Pertemuan 12 (2 - 8 Desember 2026)
+- Perancangan ulang struktur database ke ORM Sequelize dan penyesuaian desain endpoint API pada repository Mobile.
 
+### Pertemuan 13 (9 - 15 Desember 2026)
 | Nama Pekerjaan | Hash Commit | Deskripsi |
 | :--- | :--- | :--- |
 | Konfigurasi Environment & Sequelize | `8c13136` – `1752acc` | Memperbarui `.env.example`, menambahkan `.sequelizerc`, serta menginstal dependensi `sequelize`, `pg-hstore`, dan `express-validator`. |
@@ -35,9 +37,6 @@
 | Validasi Input Modul | `aa44c60` – `6a2820a` | Menambahkan skema validasi input untuk modul `auth`, `puasa`/`salat`, `ceramah`, `tilawah`, `amalan`, dan `laporan_ramadan`. |
 | Implementasi Controller API | `b355f38` – `44f748b` | Membuat controller lengkap untuk seluruh fitur autentikasi, pencatatan ibadah harian, dan rekap galeri laporan Ramadan. |
 | Routing Terpusat & Server | `51ddcd8` – `0b423dc` | Menggabungkan seluruh endpoint ke `routes/apiRoutes.js` dan memperbarui konfigurasi server utama di `index.js`. |
-
-### Pertemuan 13
-(menyusul)
 
 ### Pertemuan 14
 (menyusul)
