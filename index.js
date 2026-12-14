@@ -1,20 +1,29 @@
-const express = require('express');
-const cors = require('cors');
 require('dotenv').config();
-const authRouter = require('./routes/auth');
-const authMiddleware = require('./middleware/auth');
+const express = require('express');
+const connectDatabase = require('./config/db');
+const apiRoutes = require('./routes/apiRoutes');
 
 const app = express();
-app.use(cors());
+const PORT = process.env.PORT || 3000;
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.use('/auth', authRouter);
-app.get('/me', authMiddleware, async (req, res) => {
-  const db = require('./config/db');
-  const [rows] = await db.query('SELECT id, nama, email FROM users WHERE id = ?', [req.user.id]);
-  res.json(rows[0]);
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+
+app.get('/', (req, res) => {
+  res.json({ message: 'API BukuRamadan aktif' });
 });
 
-app.listen(process.env.PORT || 3000, () => {
-  console.log(`API jalan di port ${process.env.PORT || 3000}`);
-});
+app.use('/', apiRoutes);
+
+async function startServer() {
+  await connectDatabase();
+  app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+}
+
+startServer();
