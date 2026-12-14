@@ -23,8 +23,18 @@
 | Skema SQL PostgreSQL | `94d0e6e` | Mengubah format skema SQL ke standar PostgreSQL. |
 | Refactor Query API | `61fc679` | Menyesuaikan query di `routes/auth.js` ke format parameter PostgreSQL (`$1`, `$2`). |
 
-### Pertemuan 12
-(menyusul)
+### Pertemuan 12 (9 - 15 Desember 2026)
+
+| Nama Pekerjaan | Hash Commit | Deskripsi |
+| :--- | :--- | :--- |
+| Konfigurasi Environment & Sequelize | `8c13136` – `1752acc` | Memperbarui `.env.example`, menambahkan `.sequelizerc`, serta menginstal dependensi `sequelize`, `pg-hstore`, dan `express-validator`. |
+| Pembersihan File Lama | `1a69ab4` – `d9ea904` | Menghapus file lama yang sudah tidak terpakai (`routes/auth.js`, `middleware/auth.js`, dan `sql/schema.sql`). |
+| Konfigurasi Database Sequelize | `eab8045` – `c64fbd7` | Menambahkan `config/config.js` dan mengubah koneksi database dari `pg` pool ke Sequelize di `config/db.js`. |
+| Pembuatan Model Sequelize | `5f03696` – `5b6797e` | Membuat seluruh model Sequelize (`Puasa`, `Salat`, `Ceramah`, `Tilawah`, `Amalan`, `LaporanRamadan`, `User`) beserta `models/index.js`. |
+| Middleware Autentikasi & Upload | `af33bea` – `7b83583` | Menambahkan `authMiddleware` (JWT), `uploadMiddleware`, dan `validateRequestMiddleware`. |
+| Validasi Input Modul | `aa44c60` – `6a2820a` | Menambahkan skema validasi input untuk modul `auth`, `puasa`/`salat`, `ceramah`, `tilawah`, `amalan`, dan `laporan_ramadan`. |
+| Implementasi Controller API | `b355f38` – `44f748b` | Membuat controller lengkap untuk seluruh fitur autentikasi, pencatatan ibadah harian, dan rekap galeri laporan Ramadan. |
+| Routing Terpusat & Server | `51ddcd8` – `0b423dc` | Menggabungkan seluruh endpoint ke `routes/apiRoutes.js` dan memperbarui konfigurasi server utama di `index.js`. |
 
 ### Pertemuan 13
 (menyusul)
