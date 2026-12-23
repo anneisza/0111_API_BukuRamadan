@@ -38,8 +38,12 @@
 | Implementasi Controller API | `b355f38` – `44f748b` | Membuat controller lengkap untuk seluruh fitur autentikasi, pencatatan ibadah harian, dan rekap galeri laporan Ramadan. |
 | Routing Terpusat & Server | `51ddcd8` – `0b423dc` | Menggabungkan seluruh endpoint ke `routes/apiRoutes.js` dan memperbarui konfigurasi server utama di `index.js`. |
 
-### Pertemuan 14
-(menyusul)
+### Pertemuan 14 (16 - 23 Desember 2026)
+
+| Nama Pekerjaan | Hash Commit | Deskripsi |
+| :--- | :--- | :--- |
+| Perbaikan Validasi & Fitur Tilawah | `b84bbed` | Memperketat validasi kategori dzikir (`amalanValidation.js`), menambahkan master data 114 surah (`utils/daftarSurah.js`), mendukung pilihan multi-surah dan perhitungan otomatis `jumlah_ayat` (`tilawahController.js`, `tilawahValidation.js`, & `models/tilawah.js`), serta memblokir input angka penuh dan mewajibkan ringkasan pada ceramah (`ceramahValidation.js`). |
+
 
 ### Pertemuan 15
 (menyusul)
