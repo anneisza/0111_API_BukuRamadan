@@ -86,6 +86,7 @@ router.delete('/ceramah/:id', authMiddleware, validateIdCeramah, ceramahControll
 
 // ===== TILAWAH =====
 router.get('/tilawah', authMiddleware, validateFilterTilawah, tilawahController.getAllTilawah);
+router.get('/tilawah/surah', authMiddleware, tilawahController.getDaftarSurah);
 router.get('/tilawah/:id', authMiddleware, validateIdTilawah, tilawahController.getTilawahById);
 router.post('/tilawah', authMiddleware, validateCreateTilawah, tilawahController.createTilawah);
 router.put('/tilawah/:id', authMiddleware, validateUpdateTilawah, tilawahController.updateTilawah);

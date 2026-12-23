@@ -1,16 +1,48 @@
 const { body, param, query } = require('express-validator');
 const validateRequest = require('../middleware/validateRequestMiddleware');
+const { cariSurah } = require('../utils/daftarSurah');
+
+
 
 const ALLOWED_JENIS_RANGE = ['Ayat', 'Halaman'];
 
 const getTodayWIB = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 
+
+const validasiNamaSurah = (value) => {
+  const daftarInput = Array.isArray(value)
+    ? value
+    : String(value).split(',').map((s) => s.trim()).filter(Boolean);
+
+  if (daftarInput.length === 0) {
+    throw new Error('nama_surah wajib dipilih dari daftar surah Al-Quran.');
+  }
+
+  for (const item of daftarInput) {
+    if (/^\d+$/.test(item)) {
+      throw new Error('Nama surah tidak boleh diisi dengan angka.');
+    }
+    if (!cariSurah(item)) {
+      throw new Error(`Nama surah "${item}" tidak ditemukan dalam daftar 114 surah Al-Quran.`);
+    }
+  }
+  return true;
+};
+
 const cekRentangTilawah = body().custom((_, { req }) => {
-  const { jenis_range, ayat_awal, ayat_akhir, halaman_awal, halaman_akhir } = req.body;
+  const { nama_surah, jenis_range, ayat_awal, ayat_akhir, halaman_awal, halaman_akhir, satu_surat_penuh } = req.body;
   if (!jenis_range) return true;
 
+  const daftarInput = Array.isArray(nama_surah)
+    ? nama_surah
+    : String(nama_surah || '').split(',').map((s) => s.trim()).filter(Boolean);
+
   if (jenis_range === 'Ayat') {
+    if (satu_surat_penuh === true || daftarInput.length > 1) {
+      return true;
+    }
+
     if (ayat_awal === undefined || ayat_awal === null || ayat_akhir === undefined || ayat_akhir === null) {
       throw new Error('ayat awal dan ayat akhir wajib diisi jika memilih Ayat.');
     }
@@ -22,9 +54,13 @@ const cekRentangTilawah = body().custom((_, { req }) => {
     if (akhir < awal) {
       throw new Error('Ayat akhir harus sama atau lebih besar dari ayat awal.');
     }
-  }
 
-  if (jenis_range === 'Halaman') {
+    const surahInfo = cariSurah(daftarInput[0]);
+    if (surahInfo && akhir > surahInfo.jumlah_ayat) {
+      throw new Error(`Surah ${surahInfo.nama} hanya memiliki ${surahInfo.jumlah_ayat} ayat.`);
+    }
+  }
+    if (jenis_range === 'Halaman') {
     if (
       halaman_awal === undefined ||
       halaman_awal === null ||
@@ -52,7 +88,6 @@ const cekRentangTilawah = body().custom((_, { req }) => {
 
   return true;
 });
-
 const validateCreateTilawah = [
   body('tanggal')
     .isDate({ format: 'YYYY-MM-DD', strictMode: true })
@@ -64,11 +99,9 @@ const validateCreateTilawah = [
       return true;
     }),
   body('nama_surah')
-    .trim()
     .notEmpty()
     .withMessage('nama_surah wajib diisi.')
-    .isLength({ max: 100 })
-    .withMessage('nama_surah maksimal 100 karakter.'),
+   .custom(validasiNamaSurah),
   body('jenis_range')
     .trim()
     .isIn(ALLOWED_JENIS_RANGE)
@@ -98,11 +131,7 @@ const validateUpdateTilawah = [
     }),
   body('nama_surah')
     .optional()
-    .trim()
-    .notEmpty()
-    .withMessage('nama_surah tidak boleh kosong.')
-    .isLength({ max: 100 })
-    .withMessage('nama_surah maksimal 100 karakter.'),
+   .custom(validasiNamaSurah),
   body('jenis_range')
     .optional()
     .trim()

@@ -1,6 +1,12 @@
 const db = require('../models');
+const { DAFTAR_SURAH, cariSurah } = require('../utils/daftarSurah');
 
 const Tilawah = db.Tilawah || db.tilawah;
+
+const getDaftarSurah = (req, res) => {
+  return res.status(200).json({ data: DAFTAR_SURAH });
+};
+
 
 const getNamaHariID = (tanggalStr) =>
   new Intl.DateTimeFormat('id-ID', {
@@ -73,26 +79,54 @@ const createTilawah = async (req, res, next) => {
       ayat_akhir,
       halaman_awal,
       halaman_akhir,
+      satu_surat_penuh,
       catatan,
     } = req.body;
 
     const isAyat = jenis_range === 'Ayat';
+    const daftarInput = Array.isArray(nama_surah)
+      ? nama_surah
+      : String(nama_surah).split(',').map((s) => s.trim()).filter(Boolean);
 
-    const data = await Tilawah.create({
-      id_user: req.user.id_user,
-      tanggal,
-      nama_surah,
-      jenis_range,
-      ayat_awal: isAyat ? Number(ayat_awal) : null,
-      ayat_akhir: isAyat ? Number(ayat_akhir) : null,
-      halaman_awal: !isAyat ? Number(halaman_awal) : null,
-      halaman_akhir: !isAyat ? Number(halaman_akhir) : null,
-      catatan: catatan || null,
+    const isMultiSurah = daftarInput.length > 1;
+    const rowsToCreate = daftarInput.map((namaItem) => {
+      const infoSurah = cariSurah(namaItem);
+      const namaBaku = infoSurah ? infoSurah.nama : namaItem;
+
+      let awal = null;
+      let akhir = null;
+      let jumlahAyat = null;
+
+      if (isAyat) {
+        if (satu_surat_penuh === true || isMultiSurah) {
+          awal = 1;
+          akhir = infoSurah.jumlah_ayat;
+        } else {
+          awal = Number(ayat_awal);
+          akhir = Number(ayat_akhir);
+        }
+        jumlahAyat = akhir - awal + 1;
+      }
+
+      return {
+        id_user: req.user.id_user,
+        tanggal,
+        nama_surah: namaBaku,
+        jenis_range,
+        ayat_awal: awal,
+        ayat_akhir: akhir,
+        halaman_awal: !isAyat ? Number(halaman_awal) : null,
+        halaman_akhir: !isAyat ? Number(halaman_akhir) : null,
+        jumlah_ayat: jumlahAyat,
+        catatan: catatan || null,
+      };
     });
+
+    const createdData = await Tilawah.bulkCreate(rowsToCreate);
 
     return res.status(201).json({
       message: 'Catatan tilawah berhasil disimpan.',
-      data,
+      data: createdData.length === 1 ? createdData[0] : createdData,
     });
   } catch (error) {
     return next(error);
@@ -112,18 +146,31 @@ const updateTilawah = async (req, res, next) => {
       return res.status(404).json({ message: 'Data tilawah tidak ditemukan.' });
     }
 
-    const jenisBaru = req.body.jenis_range ?? data.jenis_range;
+        const jenisBaru = req.body.jenis_range ?? data.jenis_range;
     const isAyat = jenisBaru === 'Ayat';
+    const namaInput = req.body.nama_surah ?? data.nama_surah;
+    const infoSurah = cariSurah(namaInput);
+    const namaBaku = infoSurah ? infoSurah.nama : namaInput;
 
-    const ayatAwal = isAyat ? Number(req.body.ayat_awal ?? data.ayat_awal) : null;
-    const ayatAkhir = isAyat ? Number(req.body.ayat_akhir ?? data.ayat_akhir) : null;
+    let ayatAwal = isAyat ? Number(req.body.ayat_awal ?? data.ayat_awal) : null;
+    let ayatAkhir = isAyat ? Number(req.body.ayat_akhir ?? data.ayat_akhir) : null;
+    let jumlahAyat = null;
+
+    if (isAyat && req.body.satu_surat_penuh === true && infoSurah) {
+      ayatAwal = 1;
+      ayatAkhir = infoSurah.jumlah_ayat;
+    }
+
     const halAwal = !isAyat ? Number(req.body.halaman_awal ?? data.halaman_awal) : null;
     const halAkhir = !isAyat ? Number(req.body.halaman_akhir ?? data.halaman_akhir) : null;
 
-    if (isAyat && (!Number.isInteger(ayatAwal) || !Number.isInteger(ayatAkhir) || ayatAkhir < ayatAwal)) {
-      return res.status(400).json({
-        message: 'Ayat akhir harus sama atau lebih besar dari ayat awal.',
-      });
+    if (isAyat) {
+      if (!Number.isInteger(ayatAwal) || !Number.isInteger(ayatAkhir) || ayatAkhir < ayatAwal) {
+        return res.status(400).json({
+          message: 'Ayat akhir harus sama atau lebih besar dari ayat awal.',
+        });
+      }
+      jumlahAyat = ayatAkhir - ayatAwal + 1;
     }
 
     if (!isAyat && (!Number.isInteger(halAwal) || !Number.isInteger(halAkhir) || halAkhir < halAwal)) {
@@ -134,12 +181,13 @@ const updateTilawah = async (req, res, next) => {
 
     await data.update({
       tanggal: req.body.tanggal ?? data.tanggal,
-      nama_surah: req.body.nama_surah ?? data.nama_surah,
+      nama_surah: namaBaku,
       jenis_range: jenisBaru,
       ayat_awal: ayatAwal,
       ayat_akhir: ayatAkhir,
       halaman_awal: halAwal,
       halaman_akhir: halAkhir,
+      jumlah_ayat: jumlahAyat,
       catatan: req.body.catatan !== undefined ? req.body.catatan || null : data.catatan,
     });
 
@@ -174,6 +222,7 @@ const deleteTilawah = async (req, res, next) => {
 };
 
 module.exports = {
+  getDaftarSurah,
   getAllTilawah,
   getTilawahById,
   createTilawah,

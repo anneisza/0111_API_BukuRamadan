@@ -7,18 +7,18 @@ const getTodayWIB = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 
 const POLA_DZIKIR =
-  /\b(d?zikir|wirid|tasbih|tahmid|tahlil|istighfar|shalawat|sholawat|takbir|subhanallah|alhamdulillah|allahu\s*akbar)\b/;
+  /\b(d?zikir|wirid|tasbih|tahmid|tahlil|istighfar|shalawat|sholawat|takbir|subhanallah|alhamdulillah|allahu\s*akbar|astaghfirullah|laa?\s*ilaaha\s*illallah|hasbunallah|hauqalah|pagi|petang|sore)\b/;
 const POLA_INFAK =
   /\b(infak|infaq|sedekah|shadaqah|zakat|donasi|sumbangan|kotak\s*amal)\b/;
 const POLA_KEGIATAN_POSITIF =
-  /\b(menyapu|sapu|membersihkan|bersih|mengepel|pel|memasak|masak|mencuci|cuci|merapikan|rapi|membantu|bantu|menolong|gotong\s*royong|takjil)\b/;
+  /\b(menyapu|sapu|membersihkan|bersih|mengepel|pel|memasak|masak|mencuci|cuci|merapikan|rapi|membantu|bantu|menolong|gotong\s*royong|takjil|mengajar|berbagi)\b/;
 
 const cekKesesuaianKategori = body().custom((_, { req }) => {
   const jenis = req.body.jenis_amalan;
   if (!jenis) return true;
 
-  const gabungan = `${req.body.nama_amalan || ''} ${req.body.keterangan || ''}`.toLowerCase();
-  if (!gabungan.trim()) return true;
+  const nama = (req.body.nama_amalan || '').trim();
+  const gabungan = `${nama} ${req.body.keterangan || ''}`.toLowerCase();
 
   if (jenis === 'Dzikir') {
     if (POLA_INFAK.test(gabungan)) {
@@ -26,6 +26,9 @@ const cekKesesuaianKategori = body().custom((_, { req }) => {
     }
     if (POLA_KEGIATAN_POSITIF.test(gabungan)) {
       throw new Error('Aktivitas tersebut sebaiknya dimasukkan ke kategori Kegiatan Positif.');
+    }
+    if (nama && !POLA_DZIKIR.test(gabungan)) {
+      throw new Error('Nama amalan pada kategori Dzikir harus berupa bacaan dzikir (contoh: Tasbih, Istighfar, Shalawat, Dzikir Pagi/Petang).');
     }
   }
 

@@ -39,6 +39,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: true,
       },
+      jumlah_ayat: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
       catatan: {
         type: DataTypes.TEXT,
         allowNull: true,

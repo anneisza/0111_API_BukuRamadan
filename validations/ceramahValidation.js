@@ -6,6 +6,15 @@ const ALLOWED_JENIS_CERAMAH = ['Ceramah Tarawih', 'Kultum Subuh'];
 const getTodayWIB = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
 
+const bukanHanyaAngka = (namaField) => (value) => {
+  if (value !== undefined && value !== null && String(value).trim() !== '') {
+    if (/^\d+$/.test(String(value).trim())) {
+      throw new Error(`${namaField} tidak boleh hanya berupa angka.`);
+    }
+  }
+  return true;
+};
+
 const validateCreateCeramah = [
   body('tanggal')
     .isDate({ format: 'YYYY-MM-DD', strictMode: true })
@@ -24,28 +33,35 @@ const validateCreateCeramah = [
     .optional({ values: 'falsy' })
     .trim()
     .isLength({ max: 150 })
-    .withMessage('nama_masjid maksimal 150 karakter.'),
+    .withMessage('nama_masjid maksimal 150 karakter.')
+    .custom(bukanHanyaAngka('Nama masjid')),
   body('nama_imam')
     .optional({ values: 'falsy' })
     .trim()
     .isLength({ max: 100 })
-    .withMessage('nama_imam maksimal 100 karakter.'),
+    .withMessage('nama_imam maksimal 100 karakter.')
+    .custom(bukanHanyaAngka('Nama imam')),
   body('nama_penceramah')
     .optional({ values: 'falsy' })
     .trim()
     .isLength({ max: 100 })
-    .withMessage('nama_penceramah maksimal 100 karakter.'),
+    .withMessage('nama_penceramah maksimal 100 karakter.')
+    .custom(bukanHanyaAngka('Nama penceramah')),
   body('judul')
     .trim()
     .notEmpty()
     .withMessage('judul wajib diisi.')
     .isLength({ max: 200 })
-    .withMessage('judul maksimal 200 karakter.'),
+    .withMessage('judul maksimal 200 karakter.')
+    .custom(bukanHanyaAngka('Judul ceramah')),
   body('ringkasan')
-    .optional({ values: 'falsy' })
+    .trim()
+    .notEmpty()
+    .withMessage('Ringkasan ceramah wajib diisi.')
     .isString()
     .withMessage('ringkasan harus berupa teks.')
-    .trim(),
+    .custom(bukanHanyaAngka('Ringkasan ceramah')),
+
   validateRequest,
 ];
 
@@ -91,10 +107,14 @@ const validateUpdateCeramah = [
     .isLength({ max: 200 })
     .withMessage('judul maksimal 200 karakter.'),
   body('ringkasan')
-    .optional({ values: 'falsy' })
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage('Ringkasan ceramah tidak boleh kosong.')
     .isString()
     .withMessage('ringkasan harus berupa teks.')
-    .trim(),
+    .custom(bukanHanyaAngka('Ringkasan ceramah')),
+
   validateRequest,
 ];
 
