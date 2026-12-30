@@ -39,7 +39,7 @@ const getBaseUrl = (req) => `${req.protocol}://${req.get('host')}`;
 
 const toPublicUrl = (req, relPath) => (relPath ? `${getBaseUrl(req)}${relPath}` : null);
 
-// Tautan galeri untuk guru: tanpa login, tetapi hanya bisa dibuka dengan token yang benar
+
 const buatTokenGaleri = (idUser, tahun) =>
   crypto
     .createHmac('sha256', process.env.LINK_SECRET || process.env.JWT_ACCESS_SECRET)
