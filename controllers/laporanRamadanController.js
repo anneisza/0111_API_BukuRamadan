@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { Op } = require('sequelize');
@@ -37,6 +38,23 @@ const getTodayWIB = () =>
 const getBaseUrl = (req) => `${req.protocol}://${req.get('host')}`;
 
 const toPublicUrl = (req, relPath) => (relPath ? `${getBaseUrl(req)}${relPath}` : null);
+
+// Tautan galeri untuk guru: tanpa login, tetapi hanya bisa dibuka dengan token yang benar
+const buatTokenGaleri = (idUser, tahun) =>
+  crypto
+    .createHmac('sha256', process.env.LINK_SECRET || process.env.JWT_ACCESS_SECRET)
+    .update(`galeri:${idUser}:${tahun}`)
+    .digest('hex')
+    .slice(0, 32);
+
+const tokenGaleriValid = (token, idUser, tahun) => {
+  const a = Buffer.from(String(token || ''));
+  const b = Buffer.from(buatTokenGaleri(idUser, tahun));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+};
+
+const buatLinkGaleri = (req, idUser, tahun) =>
+  `${getBaseUrl(req)}/laporan-ramadan/bukti/${idUser}/${tahun}?t=${buatTokenGaleri(idUser, tahun)}`;
 
 const hapusFileLama = (fotoPath) => {
   if (!fotoPath) return;
@@ -89,7 +107,10 @@ const getRekapLaporan = async (req, res, next) => {
     const semuaSalat = puasaDenganSalat.flatMap((p) => p.salat);
     const hariPuasa = puasaDenganSalat.filter((p) => p.status_puasa === true).length;
     const salatBerjamaah = semuaSalat.filter(
-      (s) => s.terlaksana === true && (s.cara_pelaksanaan || '').toLowerCase().includes('jamaah')
+      (s) =>
+        s.jenis_salat === 'wajib' &&
+        s.terlaksana === true &&
+        (s.cara_pelaksanaan || '').toLowerCase().includes('jamaah')
     ).length;
     const salatSunah = semuaSalat.filter(
       (s) => s.terlaksana === true && s.jenis_salat !== 'wajib'
@@ -153,7 +174,7 @@ const getRekapLaporan = async (req, res, next) => {
           foto_bersama_orangtua_url: toPublicUrl(req, fotoOrtuPath),
           tanggal_ekspor: laporan ? laporan.tanggal_ekspor : null,
           siap_ekspor: Boolean(fotoOrtuPath),
-          link_galeri_bukti: `${getBaseUrl(req)}/laporan-ramadan/bukti/${id_user}/${tahun}`,
+          link_galeri_bukti: buatLinkGaleri(req, id_user, tahun),
         },
         rekap: {
           puasa_salat: puasaDenganSalat,
@@ -214,6 +235,26 @@ const uploadFotoOrangtua = async (req, res, next) => {
   }
 };
 
+const hapusFotoOrangtua = async (req, res, next) => {
+  try {
+    const laporan = await LaporanRamadan.findOne({
+      where: { id_user: req.user.id_user, tahun_ramadan: Number(req.params.tahun) },
+    });
+
+    if (!laporan || !laporan.foto_bersama_orangtua) {
+      return res.status(404).json({ message: 'Foto bersama orang tua tidak ditemukan.' });
+    }
+
+    const fotoLama = laporan.foto_bersama_orangtua;
+    await laporan.update({ foto_bersama_orangtua: null, tanggal_ekspor: null });
+    hapusFileLama(fotoLama);
+
+    return res.status(200).json({ message: 'Foto bersama orang tua berhasil dihapus.' });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const tandaiEksporLaporan = async (req, res, next) => {
   try {
     const tahun = Number(req.body.tahun_ramadan || getTodayWIB().slice(0, 4));
@@ -238,7 +279,7 @@ const tandaiEksporLaporan = async (req, res, next) => {
       data: {
         ...laporan.toJSON(),
         foto_bersama_orangtua_url: toPublicUrl(req, laporan.foto_bersama_orangtua),
-        link_galeri_bukti: `${getBaseUrl(req)}/laporan-ramadan/bukti/${req.user.id_user}/${tahun}`,
+        link_galeri_bukti: buatLinkGaleri(req, req.user.id_user, tahun),
       },
     });
   } catch (error) {
@@ -253,6 +294,10 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
 
     if (!Number.isInteger(id_user) || !Number.isInteger(tahun)) {
       return res.status(400).send('Parameter tidak valid.');
+    }
+
+    if (!tokenGaleriValid(req.query.t, id_user, tahun)) {
+      return res.status(403).send('Tautan tidak valid.');
     }
 
     const [user, laporan, ceramahList] = await Promise.all([
@@ -801,7 +846,7 @@ const lihatGaleriBuktiPublik = async (req, res, next) => {
 module.exports = {
   getRekapLaporan,
   uploadFotoOrangtua,
+  hapusFotoOrangtua,
   tandaiEksporLaporan,
   lihatGaleriBuktiPublik,
 };
-

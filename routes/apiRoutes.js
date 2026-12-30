@@ -101,6 +101,7 @@ router.post(
   validateUploadFotoLaporan,
   laporanController.uploadFotoOrangtua
 );
+router.delete('/laporan-ramadan/foto/:tahun', authMiddleware, laporanController.hapusFotoOrangtua);
 router.post(
   '/laporan-ramadan/ekspor',
   authMiddleware,
